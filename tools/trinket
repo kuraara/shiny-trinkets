@@ -557,7 +557,7 @@ def build(m, s, st):
             f'docker build -q {args} {dockerfile} -t {b["image"]} -t {tagged} . >/dev/null', stdin=tar_dir(ctx))
     else:                      # build through Portainer on that host (images are prebuilt for it)
         print(f'  building {b["image"]} on {s["host"]} through Portainer')
-        q = f'?t={b["image"]}&t={tagged}&rm=1' + ''.join(f'&buildargs={json.dumps(b["args"])}' for _ in [0] if b.get('args'))
+        q = f'?t={b["image"]}&t={tagged}&rm=1' + (f'&dockerfile={b["dockerfile"]}' if b.get('dockerfile') else '') + ''.join(f'&buildargs={json.dumps(b["args"])}' for _ in [0] if b.get('args'))
         out = api('POST', f'/api/endpoints/{host["portainerEndpoint"]}/docker/build{q}', raw=tar_dir(ctx),
                   ctype='application/x-tar').decode(errors='replace')
         if '"error' in out:

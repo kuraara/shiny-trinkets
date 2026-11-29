@@ -3,8 +3,22 @@
 What's using the disk on each machine, like `ncdu` or ZTree, for the Pi, the NAS and the PC.
 
 **Status:** the scanner (`scanner/`) runs on the Pi (stack `disk-scan`, port 8130): a full scan
-takes about 20 s. The viewer (drill-down, treemap, what
-grew, MCP) comes next, then the NAS and Windows scanners.
+takes about 20 s. The viewer is at `https://<pc>:8108` (through the registry, HTTPS only); open
+`/?key=<DISKSCAN_TOKEN>` once per device. Still to come: a treemap, an MCP endpoint, then the NAS
+and Windows scanners.
+
+## The viewer
+
+`scanner/web/`, served by the scanner itself. Pick a snapshot and the browser downloads it (about
+4 MB for the Pi), unpacks it and builds the folder tree, so the machine being looked at does no
+extra work:
+
+- **folders and files by size**, like ncdu: tap a folder to go in, the path at the top to go back
+  (the address keeps the folder, so the phone's back button works too)
+- **compare with** an earlier snapshot (the one before, to start with): each line shows what it
+  grew or shrank by, and **Grew the most** lists the folders behind the biggest growth (those that
+  grew 50 MB or more and aren't mostly explained by one sub-folder)
+- **Scan now**, with progress, and what wasn't scanned (other filesystems, kernel ones)
 
 ## The scanner
 

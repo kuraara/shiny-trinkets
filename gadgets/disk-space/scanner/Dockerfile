@@ -6,6 +6,7 @@
 FROM golang:1.26-alpine AS build
 WORKDIR /src
 COPY go.mod *.go ./
+COPY web ./web
 RUN go vet ./... && go test ./... \
  && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/diskscan .
 
@@ -24,6 +25,7 @@ COPY --from=verify /ok /usr/local/share/diskscan-verified
 COPY --from=build /out/diskscan /usr/local/bin/diskscan
 # The source, easy to find inside the container.
 COPY go.mod *.go /src/
+COPY web /src/web
 HEALTHCHECK --interval=60s --timeout=5s CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1
 # Lowest disk (idle class) and CPU priority, for the whole process and every thread.
 ENTRYPOINT ["ionice", "-c3", "nice", "-n19", "diskscan", "serve"]

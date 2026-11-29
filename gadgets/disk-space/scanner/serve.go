@@ -2,6 +2,7 @@ package main
 
 // The worker: scans on a schedule, keeps the last few snapshots in DATA, and serves them.
 //
+//	GET  /                           the viewer (web/): walk a snapshot like ncdu, compare two
 //	GET  /healthz                    ok
 //	GET  /api/status                 host, whether a scan is running (and how far), last scan, next scan
 //	GET  /api/snapshots              the kept snapshots, newest first, with their stats
@@ -9,14 +10,17 @@ package main
 //	GET  /api/snapshots/{name}       one snapshot by name
 //	POST /api/scan                   start a scan now (if none is running)
 //
-// With TOKEN set, the snapshot and scan calls need "Authorization: Bearer <TOKEN>" (or ?token=):
-// snapshots list every folder name on the machine.
+// With TOKEN set, the snapshot and scan calls need "Authorization: Bearer <TOKEN>" (or ?token=),
+// or the cookie a browser gets by opening /?key=<TOKEN> once: snapshots list every folder name on
+// the machine. The viewer's page itself holds nothing private.
 
 import (
 	"compress/gzip"
 	"crypto/subtle"
+	"embed"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -26,6 +30,11 @@ import (
 	"sync"
 	"time"
 )
+
+//go:embed web
+var webFiles embed.FS
+
+const cookieName = "diskscan_key"
 
 type Config struct {
 	Label     string // which machine this is, e.g. "pi"
@@ -94,6 +103,8 @@ func serve(cfg Config) error {
 	w := &worker{cfg: cfg}
 	go w.schedule()
 	mux := http.NewServeMux()
+	web, _ := fs.Sub(webFiles, "web")
+	mux.Handle("GET /", w.signIn(http.FileServerFS(web)))
 	mux.HandleFunc("GET /healthz", func(rw http.ResponseWriter, _ *http.Request) { rw.Write([]byte("ok\n")) })
 	mux.HandleFunc("GET /api/status", w.status)
 	mux.HandleFunc("GET /api/snapshots", w.auth(w.list))
@@ -110,12 +121,33 @@ func serve(cfg Config) error {
 	return http.ListenAndServe(cfg.Addr, mux)
 }
 
+// signIn turns /?key=<TOKEN> into a cookie (for a year) and redirects to the plain address.
+func (w *worker) signIn(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		k := r.URL.Query().Get("key")
+		if k == "" || w.cfg.Token == "" {
+			h.ServeHTTP(rw, r)
+			return
+		}
+		if subtle.ConstantTimeCompare([]byte(k), []byte(w.cfg.Token)) != 1 {
+			http.Error(rw, "That sign-in link has the wrong key.", http.StatusUnauthorized)
+			return
+		}
+		http.SetCookie(rw, &http.Cookie{Name: cookieName, Value: w.cfg.Token, Path: "/", HttpOnly: true,
+			SameSite: http.SameSiteLaxMode, MaxAge: 400 * 24 * 3600})
+		http.Redirect(rw, r, r.URL.Path, http.StatusSeeOther)
+	})
+}
+
 func (w *worker) auth(h http.HandlerFunc) http.HandlerFunc {
 	return func(rw http.ResponseWriter, r *http.Request) {
 		if w.cfg.Token != "" {
 			got := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
 			if got == "" {
 				got = r.URL.Query().Get("token")
+			}
+			if c, err := r.Cookie(cookieName); got == "" && err == nil {
+				got = c.Value
 			}
 			if subtle.ConstantTimeCompare([]byte(got), []byte(w.cfg.Token)) != 1 {
 				http.Error(rw, "token needed", http.StatusUnauthorized)

@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io/fs"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -153,5 +156,36 @@ func TestNextRun(t *testing.T) {
 	early := time.Date(2026, 11, 8, 1, 0, 0, 0, loc)
 	if got := w.nextRun(early); !got.Equal(time.Date(2026, 11, 8, 3, 30, 0, 0, loc)) {
 		t.Errorf("later today: %v", got)
+	}
+}
+
+func TestViewerAndSignIn(t *testing.T) {
+	w := &worker{cfg: Config{Token: "tok", Data: t.TempDir()}}
+	web, _ := fs.Sub(webFiles, "web")
+	h := w.signIn(http.FileServerFS(web))
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "Disk Space") {
+		t.Fatalf("page: %d", rec.Code)
+	}
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("GET", "/?key=tok", nil))
+	if rec.Code != http.StatusSeeOther || !strings.Contains(rec.Header().Get("Set-Cookie"), cookieName+"=tok") {
+		t.Fatalf("sign-in: %d %q", rec.Code, rec.Header().Get("Set-Cookie"))
+	}
+	list := w.auth(w.list)
+	for _, c := range []struct {
+		cookie string
+		want   int
+	}{{"", 401}, {"wrong", 401}, {"tok", 200}} {
+		req := httptest.NewRequest("GET", "/api/snapshots", nil)
+		if c.cookie != "" {
+			req.AddCookie(&http.Cookie{Name: cookieName, Value: c.cookie})
+		}
+		rec = httptest.NewRecorder()
+		list(rec, req)
+		if rec.Code != c.want {
+			t.Errorf("cookie %q: got %d, want %d", c.cookie, rec.Code, c.want)
+		}
 	}
 }

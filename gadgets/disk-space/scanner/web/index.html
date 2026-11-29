@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Disk Space</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main class="page">
+  <header>
+    <h1>Disk Space <span id="host" class="host"></span></h1>
+    <p class="muted" id="summary">Loading…</p>
+  </header>
+
+  <section class="card controls">
+    <label>Snapshot <select id="snap"></select></label>
+    <label>Compare with <select id="cmp"><option value="">nothing</option></select></label>
+    <div class="row"><button id="scan">Scan now</button><span class="muted" id="scanmsg" role="status"></span></div>
+  </section>
+
+  <section id="grew-sec" class="card" hidden>
+    <h2>Grew the most</h2>
+    <ol id="grew" class="grew"></ol>
+  </section>
+
+  <section class="card">
+    <nav id="crumbs" class="crumbs" aria-label="Folder"></nav>
+    <p class="muted" id="here"></p>
+    <ul id="list" class="list"></ul>
+  </section>
+
+  <details class="card skipped"><summary>Not scanned</summary><ul id="skipped"></ul></details>
+</main>
+</body>
+</html>
