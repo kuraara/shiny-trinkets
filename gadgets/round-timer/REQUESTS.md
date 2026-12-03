@@ -81,3 +81,7 @@ Additionally,  see if it’s possible to access the users microphone to create a
 
 **26.** Can you add some server side logic so the workout state is shared, ie let me switch apps and not have to restart the session when I switch back
 *(Sat 2026-11-28 13:03)*
+
+**27.** 1. Hey so let’s say I’m not someone who runs, ever, what can we incorporate into the workouts to get me ready for distance running outside of the house?
+2. I’ve just gotten a pair of 5kg dumbbells to add to the workout equipment
+*(Thu 2026-12-03 18:13)*
