@@ -10,10 +10,20 @@ small Go server; the same file also works on its own from the Files app on an iP
 inside the page. [AGENTS.md](AGENTS.md) says how to add or remove them, and
 `python3 tools/check_content.py round-timer.html` checks the result.
 
-**Workouts.** The Workout picker at the top of the setup screen steps through ready-made whole
-sessions (a combo per round plus finisher exercises), so there's no swapping drills one round at
-a time. The `round-timer-workouts` agent (`.claude/agents/` at the repo root) researches new ones
-and adds them to the content pack.
+**Boxing drills and exercise themes.** Two pickers, chosen separately. **Boxing drills**, at the
+top of the setup screen, steps through ready-made rounds (a combo per round, and the exercises
+that go with them), so there's no swapping combos one round at a time. **Exercise theme**, above
+the exercise list, picks the exercises on their own: Run prep, Strength, or "With the drills".
+Changing the drills keeps a chosen theme's exercises. The `round-timer-workouts` agent
+(`.claude/agents/` at the repo root) researches new workouts and adds them to the content pack.
+
+**The setup screen is kept.** Every change on it (rounds, combos, exercises, equipment, "Go easy
+on", the two pickers) is saved in the browser and on the server (`GET`/`PUT /api/setup`, kept 60
+days), so closing the browser halfway through setting up loses nothing, and another device opens
+on the same setup. **Start over**, at the bottom, puts the defaults back.
+
+**+30s.** During a break or an exercise, a **+30s** button makes it 30 seconds longer (the stats
+and a second device count the longer phase).
 
 **Switching apps.** The running session is saved (its plan, where it is, the stats), so a reload or
 a long app switch on the phone lands back in the same session, with the clock caught up to the time

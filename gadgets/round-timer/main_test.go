@@ -17,8 +17,8 @@ func (c *clock) now() time.Time { return c.t }
 
 func newTestServer(t *testing.T, dir string, c *clock) (*httptest.Server, *store) {
 	t.Helper()
-	s := newStore(dir, c.now)
-	ts := httptest.NewServer(routes(s))
+	s := newStore(dir, "state.json", stateTTL, c.now)
+	ts := httptest.NewServer(routes(s, newStore(dir, "setup.json", setupTTL, c.now)))
 	t.Cleanup(ts.Close)
 	return ts, s
 }
@@ -182,5 +182,27 @@ func TestBrokenStateFileIsIgnored(t *testing.T) {
 	}
 	if code, _ := do(t, "PUT", ts.URL+"/api/state", `{"rev":0,"state":{"ok":true}}`); code != 200 {
 		t.Fatalf("could not write over a broken file: %d", code)
+	}
+}
+
+func TestSetupIsKeptApartAndLonger(t *testing.T) {
+	dir := t.TempDir()
+	c := &clock{time.Unix(1000, 0)}
+	ts, _ := newTestServer(t, dir, c)
+	if code, _ := do(t, "PUT", ts.URL+"/api/setup", `{"rev":0,"state":{"rounds":[[1,2]]}}`); code != 200 {
+		t.Fatalf("put setup: %d", code)
+	}
+	if _, out := do(t, "GET", ts.URL+"/api/state", ""); out["state"] != nil {
+		t.Fatalf("the session picked up the setup: %v", out)
+	}
+	c.t = c.t.Add(3 * 24 * time.Hour)  // a session would be gone by now; the setup isn't
+	ts2, _ := newTestServer(t, dir, c) // and it survives a restart
+	_, out := do(t, "GET", ts2.URL+"/api/setup", "")
+	if st, _ := out["state"].(map[string]any); st == nil || out["rev"].(float64) != 1 {
+		t.Fatalf("setup after 3 days and a restart: %v", out)
+	}
+	c.t = c.t.Add(61 * 24 * time.Hour)
+	if _, out := do(t, "GET", ts2.URL+"/api/setup", ""); out["state"] != nil {
+		t.Fatalf("setup should expire after 60 days: %v", out)
 	}
 }

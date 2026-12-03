@@ -52,7 +52,8 @@ bag work: leg drive, core rotation, shoulder endurance, cardio and footwork.
 | `focusOrder` | The order muscle groups are rotated through when the app picks exercises for you. |
 | `defaultExercises` | Exercise ids used for slot 1, 2, 3… when the page opens (this is "this week's" finisher). If one isn't available with the chosen equipment, the app picks another. |
 | `exercises` | The exercise bank (below). |
-| `workouts` | Ready-made whole sessions (below). The owner steps through them with the Workout picker at the top of the setup screen. |
+| `workouts` | Ready-made boxing sessions (below). The owner steps through them with the Boxing drills picker at the top of the setup screen. |
+| `exerciseSets` | Exercise themes (below): Run prep, Strength… The owner picks one apart from the drills, with the Exercise theme picker above the exercise list. |
 
 ### An exercise
 
@@ -106,6 +107,22 @@ Choosing a workout sets the number of rounds, each round's combo and the exercis
 "Go easy on" (a combo the owner has switched off is swapped, and the picker says how many).
 Anything the owner then changes by hand shows as "(edited)". Any bad reference (a round that isn't
 in `combos`, an unknown exercise id) skips the **whole** workout and shows the amber note.
+
+### An exercise theme
+
+    { "id": "strength-legs", "name": "Strength: legs and hips", "theme": "Strength",
+      "note": "Squat, lunge and hinge with the heaviest weights you have, then calves.",
+      "source": "https://…",
+      "exercises": ["squats", "reverse-lunges", "romanian-deadlifts", "glute-bridges", "calf-raises"] }
+
+- `id`, `name` as for a workout; start `name` with the theme ("Run prep: legs") so the picker reads
+  well. `theme`: a word or two ("Run prep", "Strength"). `note`, `source` as for a workout.
+- `exercises`: 1 to 8 exercise ids, in order. They fill the slots (Finisher size follows the
+  count). One the switched-on equipment can't do is swapped automatically.
+
+A theme replaces only the exercises; the rounds and combos stay as the drills set them, and
+changing the drills keeps the theme's exercises. "With the drills" (the first entry in the picker)
+uses the drill workout's own `exercises`. A bad reference skips the whole theme.
 
 To research and add workouts, use the **round-timer-workouts** agent
 (`.claude/agents/round-timer-workouts.md` at the repo root), which follows these rules.

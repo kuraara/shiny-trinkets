@@ -1,12 +1,16 @@
 // Round Timer server: serves round-timer.html unchanged (it also runs on its own from the Files
-// app) and keeps the one shared session, so a phone that switches apps or reloads the page lands
-// back in the same session, and a second device can follow it.
+// app) and keeps two things the page saves: the one shared session, so a phone that switches apps
+// or reloads the page lands back in the same session and a second device can follow it, and the
+// setup screen as it was last left (rounds, combos, exercises, equipment), so closing the browser
+// halfway through setting up loses nothing.
 //
 //	GET  /api/state   {"rev":N,"now":ms,"updated":ms,"state":{...}|null}
 //	PUT  /api/state   {"rev":<the rev you last saw>,"state":{...}|null}
 //	                  200 {"rev":N+1,"now":ms}, or 409 with the current state if someone else wrote first
+//	GET  /api/setup   the same, for the setup screen
+//	PUT  /api/setup
 //
-// The state is opaque to the server: the page decides what is in it. Standard library only.
+// Both are opaque to the server: the page decides what is in them. Standard library only.
 package main
 
 import (
@@ -29,13 +33,15 @@ var pageHTML []byte
 var iconSVG []byte
 
 const (
-	maxBody  = 256 << 10      // a session is a few KB; this is only a guard
-	stateTTL = 24 * time.Hour // a session nobody has touched for this long is forgotten
+	maxBody  = 256 << 10           // a session is a few KB; this is only a guard
+	stateTTL = 24 * time.Hour      // a session nobody has touched for this long is forgotten
+	setupTTL = 60 * 24 * time.Hour // the setup screen is kept much longer
 )
 
 type store struct {
 	mu      sync.Mutex
 	path    string // "" = memory only
+	ttl     time.Duration
 	rev     int64
 	state   json.RawMessage // nil = no session
 	updated time.Time
@@ -48,8 +54,8 @@ type diskState struct {
 	State   json.RawMessage `json:"state"`
 }
 
-func newStore(dir string, now func() time.Time) *store {
-	s := &store{now: now}
+func newStore(dir, file string, ttl time.Duration, now func() time.Time) *store {
+	s := &store{now: now, ttl: ttl}
 	if dir == "" {
 		return s
 	}
@@ -57,7 +63,7 @@ func newStore(dir string, now func() time.Time) *store {
 		log.Printf("state folder %s is not usable (%v): keeping state in memory only", dir, err)
 		return s
 	}
-	s.path = filepath.Join(dir, "state.json")
+	s.path = filepath.Join(dir, file)
 	b, err := os.ReadFile(s.path)
 	if err != nil {
 		if !errors.Is(err, os.ErrNotExist) {
@@ -80,7 +86,7 @@ func newStore(dir string, now func() time.Time) *store {
 // snapshot is what GET returns. The revision survives expiry, so clients never go backwards.
 func (s *store) snapshot() map[string]any {
 	st := s.state
-	if st != nil && s.now().Sub(s.updated) > stateTTL {
+	if st != nil && s.now().Sub(s.updated) > s.ttl {
 		st = nil
 	}
 	var state any
@@ -136,12 +142,13 @@ func main() {
 	if d, ok := os.LookupEnv("DATA_DIR"); ok {
 		dir = d
 	}
-	srv := &http.Server{Addr: addr, Handler: routes(newStore(dir, time.Now)), ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{Addr: addr, Handler: routes(newStore(dir, "state.json", stateTTL, time.Now),
+		newStore(dir, "setup.json", setupTTL, time.Now)), ReadHeaderTimeout: 10 * time.Second}
 	log.Printf("round-timer listening on %s (state in %q)", addr, dir)
 	log.Fatal(srv.ListenAndServe())
 }
 
-func routes(s *store) http.Handler {
+func routes(session, setup *store) http.Handler {
 	mux := http.NewServeMux()
 	page := func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -156,10 +163,17 @@ func routes(s *store) http.Handler {
 		w.Write(iconSVG)
 	})
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok\n")) })
-	mux.HandleFunc("GET /api/state", func(w http.ResponseWriter, _ *http.Request) {
+	handleState(mux, "/api/state", session)
+	handleState(mux, "/api/setup", setup)
+	return mux
+}
+
+// handleState serves one saved object at path: GET it, or PUT it with the revision last seen.
+func handleState(mux *http.ServeMux, path string, s *store) {
+	mux.HandleFunc("GET "+path, func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, s.get())
 	})
-	mux.HandleFunc("PUT /api/state", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("PUT "+path, func(w http.ResponseWriter, r *http.Request) {
 		r.Body = http.MaxBytesReader(w, r.Body, maxBody)
 		var in struct {
 			Rev   *int64          `json:"rev"`
@@ -192,7 +206,6 @@ func routes(s *store) http.Handler {
 		}
 		writeJSON(w, status, out)
 	})
-	return mux
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

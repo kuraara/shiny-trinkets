@@ -85,3 +85,12 @@ Additionally,  see if it’s possible to access the users microphone to create a
 **27.** 1. Hey so let’s say I’m not someone who runs, ever, what can we incorporate into the workouts to get me ready for distance running outside of the house?
 2. I’ve just gotten a pair of 5kg dumbbells to add to the workout equipment
 *(Thu 2026-12-03 18:13)*
+
+**28.** I have twice accidentally closed chrome in iOS and it doesn't retain the state of the workout I was setting up FUCKXKXKCJFHFH
+*(Thu 2026-12-03)*
+
+**29.** Yes and allow the boxing drills to be a separate theme to the workout theme so I can have run prep or strength training
+*(Thu 2026-12-03; "yes" to keeping the setup screen when the browser closes)*
+
+**30.** Another one for the next build, include a button to add 30s to the current count down timer (break or exercise)
+*(Thu 2026-12-03)*

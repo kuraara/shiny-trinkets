@@ -59,6 +59,9 @@ Add to the `workouts` array (edit only the content-pack block):
   it off for a session you composed yourself.
 - Add at most 3 new workouts per run unless the owner asked for more. Don't remove or reword
   existing workouts unless asked.
+- Running prep, strength and other exercise-only sessions are **exercise themes**, not workouts:
+  add those to `exerciseSets` (see AGENTS.md, "An exercise theme"), since the owner picks them apart
+  from the boxing drills.
 - No addresses, host names, local paths or secrets: the repo is public.
 
 ## Check, then commit

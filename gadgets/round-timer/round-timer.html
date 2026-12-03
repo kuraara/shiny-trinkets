@@ -132,6 +132,8 @@
   .wkNote{ font-size:11.5px; color:var(--muted); margin-top:3px; line-height:1.35; }
   .wkMeta{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin:8px 2px 0; font-size:11.5px; color:var(--muted); }
   .wkMeta a{ color:var(--amber); }
+  .startOver{ display:flex; flex-direction:column; align-items:center; gap:6px; margin:18px 0 8px; }
+  .startOver small{ font-size:11.5px; color:var(--muted); text-align:center; }
 
   #startBtn{
     flex-shrink:0; margin-top:8px;
@@ -193,7 +195,8 @@
   #nextUp{ font-size:clamp(12px, 3vw, 14px); letter-spacing:1px; opacity:.65; text-transform:uppercase; margin-bottom:26px; }
   #controls{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:14px 18px; }
   #gloveBtn{ flex:0 0 min(86vw, 340px); border-width:3px; padding:16px 22px; font-size:16px; }
-  #gloveBtn[hidden]{ display:none; }
+  #gloveBtn[hidden], #addTimeBtn[hidden]{ display:none; }
+  #addTimeBtn{ text-transform:none; }
   .ctrlbtn{
     border:2px solid currentColor; background:transparent; color:inherit;
     padding:14px 22px; border-radius:999px;
@@ -260,8 +263,8 @@
 
       <div class="wkBox" id="wkBox">
         <div class="comboHeader">
-          <b>Workout</b>
-          <span>step through ready-made sessions, or tweak anything below</span>
+          <b>Boxing drills</b>
+          <span>step through ready-made rounds, or tweak the combos below</span>
         </div>
         <div class="wkCard">
           <button class="cycleBtn" id="wkPrev" aria-label="Previous workout">‹</button>
@@ -379,6 +382,25 @@
           <span>tap what you have to hand</span>
         </div>
         <div class="chips" id="equipChips"></div>
+        <div class="wkBox" id="setBox" style="margin-top:18px">
+          <div class="comboHeader">
+            <b>Exercise theme</b>
+            <span>run prep, strength, or what goes with the drills</span>
+          </div>
+          <div class="wkCard">
+            <button class="cycleBtn" id="setPrev" aria-label="Previous exercise theme">‹</button>
+            <div class="wkMid">
+              <div class="wkName" id="setName"></div>
+              <div class="wkNote" id="setNote"></div>
+            </div>
+            <button class="cycleBtn" id="setNext" aria-label="Next exercise theme">›</button>
+          </div>
+          <div class="wkMeta">
+            <span id="setCount"></span>
+            <span id="setSource"></span>
+            <button class="chip" id="setRandom">Surprise me</button>
+          </div>
+        </div>
         <div class="comboHeader" style="margin-top:18px">
           <b id="exHeading">Exercises</b>
           <span>tap ⟳ to swap one</span>
@@ -387,6 +409,8 @@
       </div>
 
       <div class="contentNote" id="contentNote"></div>
+      <div class="startOver"><button class="chip" id="startOverBtn">Start over</button>
+        <small>Your setup is kept on this phone and the timer server until you change it.</small></div>
     </div>
 
     <button id="startBtn">Start Session</button>
@@ -412,6 +436,7 @@
         <button class="ctrlbtn" id="gloveBtn" hidden>Resume in 10s</button>
         <button class="ctrlbtn" id="pauseBtn">Pause</button>
         <button class="ctrlbtn" id="skipBtn">Skip</button>
+        <button class="ctrlbtn" id="addTimeBtn" hidden>+30s</button>
       </div>
       <button id="knackeredBtn">I'm knackered</button>
     </div>
@@ -546,17 +571,27 @@
     { "id": "mixed-bag", "name": "Mixed bag",
       "note": "A bit of everything, finishing with a lead hook.",
       "rounds": [ [1,2], [1,1,2], [1,2,3], [1,6,2], [1,2,"slip",2], [1,2,3,2] ],
-      "exercises": ["step-ups", "woodchops", "jumping-jacks"] },
-    { "id": "run-prep-legs", "name": "Run prep: legs",
+      "exercises": ["step-ups", "woodchops", "jumping-jacks"] }
+  ],
+
+  "exerciseSets": [
+    { "id": "run-prep-legs", "name": "Run prep: legs", "theme": "Run prep",
       "note": "For people who don't run yet: calves, glutes, hamstrings and a steady side plank. Two or three times a week.",
       "source": "https://www.hss.edu/health-library/move-better/how-to-get-into-running",
-      "rounds": [ [1,2], [1,1,2], [1,2,1], [1,2,"slip",2], [1,1,2], [1,2,1,2] ],
       "exercises": ["single-leg-calf-raises", "glute-bridges", "romanian-deadlifts", "side-plank", "balance-reach"] },
-    { "id": "run-prep-engine", "name": "Run prep: engine",
+    { "id": "run-prep-engine", "name": "Run prep: engine", "theme": "Run prep",
       "note": "Low-impact leg stamina and a gentle start on impact. Keep it chatty, not breathless.",
       "source": "https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan",
-      "rounds": [ [1,2], [1,2,1], [1,1,2], [1,2,"slip",2], [1,2,1,2], [2,1,2] ],
-      "exercises": ["easy-jog-on-spot", "stair-climbs", "step-ups", "farmer-carry", "high-knees"] }
+      "exercises": ["easy-jog-on-spot", "stair-climbs", "step-ups", "farmer-carry", "high-knees"] },
+    { "id": "strength-legs", "name": "Strength: legs and hips", "theme": "Strength",
+      "note": "Squat, lunge and hinge with the heaviest weights you have, then calves. Slow on the way down.",
+      "exercises": ["squats", "reverse-lunges", "romanian-deadlifts", "glute-bridges", "calf-raises"] },
+    { "id": "strength-upper", "name": "Strength: upper body", "theme": "Strength",
+      "note": "Push, pull and arms. Nothing heavy goes overhead.",
+      "exercises": ["push-ups", "bent-over-rows", "hammer-curls", "triceps-kickbacks", "chair-dips"] },
+    { "id": "strength-full", "name": "Strength: full body", "theme": "Strength",
+      "note": "One big move for each area, carried by the heavier weights.",
+      "exercises": ["squats", "bent-over-rows", "push-ups", "farmer-carry", "woodchops"] }
   ],
 
   "exercises": [
@@ -761,7 +796,7 @@
     function str(v){ return typeof v === 'string' && v.trim().length > 0; }
     function list(v){ return Array.isArray(v) ? v : []; }
     var out = { punches:[], combos:[], defaultRounds:[], equipment:[], warmup:[],
-                exercises:[], defaultExercises:[], focusOrder:[], workouts:[] };
+                exercises:[], defaultExercises:[], focusOrder:[], workouts:[], exerciseSets:[] };
 
     var codes = {};
     list(p.punches).forEach(function(x, i){
@@ -856,6 +891,22 @@
                           rounds:w.rounds, exercises:exs });
     });
 
+    // An exercise theme is a set of exercises (run prep, strength…), picked apart from the drills.
+    var setIds = {};
+    list(p.exerciseSets).forEach(function(x, i){
+      var tag = 'exerciseSets['+i+']' + (x && x.id ? ' ("'+x.id+'")' : '');
+      if(!x || !str(x.id) || !str(x.name) || !Array.isArray(x.exercises)){ bad(tag+' needs "id", "name" and an "exercises" list'); return; }
+      if(setIds[x.id]){ bad(tag+' repeats an earlier id'); return; }
+      if(x.exercises.length < 1 || x.exercises.length > MAX.exCount){ bad(tag+' needs 1 to '+MAX.exCount+' exercises'); return; }
+      for(var e=0;e<x.exercises.length;e++){
+        if(!exIds[x.exercises[e]]){ bad(tag+'.exercises['+e+'] ("'+x.exercises[e]+'") is not an exercise id'); return; }
+      }
+      setIds[x.id] = true;
+      out.exerciseSets.push({ id:x.id, name:x.name, theme: str(x.theme) ? x.theme : '', note: str(x.note) ? x.note : '',
+                              source: (typeof x.source === 'string' && /^https:\/\//.test(x.source)) ? x.source : '',
+                              exercises:x.exercises.slice() });
+    });
+
     list(p.focusOrder).forEach(function(f){ if(str(f)) out.focusOrder.push(f); });
     out.exercises.forEach(function(x){ if(out.focusOrder.indexOf(x.focus) < 0) out.focusOrder.push(x.focus); });
     return out;
@@ -911,6 +962,8 @@
     renderRoundCombos();
     renderConditioning();
     renderWorkout();
+    renderSet();
+    saveSetupSoon();
   }
 
   document.querySelectorAll('.stepbtn').forEach(function(btn){
@@ -920,7 +973,8 @@
       var map = { warmup:'warmup', round:'round', 'break':'brk', rounds:'rounds', exlen:'exLen', excount:'exCount', glove:'glove' };
       var k = map[key];
       config[k] = Math.min(MAX[k], Math.max(MIN[k], config[k] + delta));
-      if(k === 'rounds' || k === 'exCount') markCustom();
+      if(k === 'rounds') markCustom();
+      if(k === 'exCount') markExEdited();
       refreshSetup();
     });
   });
@@ -1033,6 +1087,7 @@
         fixDisallowedRounds();
         renderAvoid();
         renderRoundCombos();
+        saveSetupSoon();
       });
     });
     document.getElementById('avoidHint').textContent =
@@ -1173,6 +1228,7 @@
         fixDisallowedSlots();
         renderSetup();
         renderConditioning();
+        saveSetupSoon();
       });
     });
 
@@ -1200,7 +1256,7 @@
         var i = parseInt(btn.getAttribute('data-slot'),10);
         var others = slotIdx.filter(function(v, k){ return k !== i; });
         slotIdx[i] = nextAvailableEx(slotIdx[i], others);
-        markCustom();
+        markExEdited();
         renderConditioning();
       });
     });
@@ -1229,6 +1285,7 @@
   }
   function applyWorkout(i){
     activeWk = i; wkEdited = false; wkSwapped = 0;
+    var keep = slotIdx.slice();
     slotIdx = [];
     if(i < 0){
       config.rounds = DEFAULT_ROUNDS; config.exCount = DEFAULT_EXCOUNT;
@@ -1240,11 +1297,12 @@
       var before = roundDrillIdx.slice();
       fixDisallowedRounds();                       // respects "Go easy on"
       roundDrillIdx.forEach(function(v, k){ if(v !== before[k]) wkSwapped++; });
-      if(w.exercises.length){
+      if(w.exercises.length && activeSet < 0){       // an exercise theme, if one is picked, keeps its exercises
         if(config.placement === 'finisher') config.exCount = Math.min(MAX.exCount, w.exercises.length);
         slotIdx = w.exercises.map(exIndexById);
       }
     }
+    if(activeSet >= 0) slotIdx = keep;
     ensureSlots();
     fixDisallowedSlots();                          // swaps anything the equipment can't do
     refreshSetup();
@@ -1264,10 +1322,10 @@
     box.style.display = 'block';
     var w = activeWk >= 0 ? WK[activeWk] : null;
     document.getElementById('wkName').textContent = w ? w.name + (wkEdited ? ' (edited)' : '') : 'Your own mix';
-    var note = w ? w.note : 'The standard session. Tap › to try a ready-made workout.';
+    var note = w ? w.note : 'The standard rounds. Tap › to try ready-made ones.';
     if(w && wkSwapped) note += ' ' + wkSwapped + ' combo' + (wkSwapped===1?' was':'s were') + ' swapped to fit your "Go easy on" choices.';
     document.getElementById('wkNote').textContent = note;
-    document.getElementById('wkCount').textContent = w ? 'Workout ' + (activeWk+1) + ' of ' + WK.length : WK.length + ' workouts';
+    document.getElementById('wkCount').textContent = w ? (activeWk+1) + ' of ' + WK.length : WK.length + ' to pick from';
     var src = document.getElementById('wkSource');
     src.textContent = '';
     if(w && w.source){
@@ -1276,6 +1334,161 @@
       src.appendChild(a);
     }
   }
+  // ---------- Exercise themes (from the content pack) ----------
+  // Picked apart from the drills: -1 means "with the drills" (the drill workout's own exercises,
+  // or the defaults), otherwise a set like Run prep or Strength fills the exercise slots.
+  var SETS = content.exerciseSets;
+  var activeSet = -1, setEdited = false;
+  function markExEdited(){
+    if(activeSet >= 0){ if(!setEdited){ setEdited = true; renderSet(); } }
+    else markCustom();
+  }
+  function applySet(i){
+    activeSet = i; setEdited = false;
+    slotIdx = [];
+    var list = i >= 0 ? SETS[i].exercises : (activeWk >= 0 ? WK[activeWk].exercises : []);
+    if(list.length){
+      if(config.placement === 'finisher') config.exCount = Math.min(MAX.exCount, list.length);
+      slotIdx = list.map(exIndexById);
+    } else {
+      config.exCount = DEFAULT_EXCOUNT;
+    }
+    ensureSlots();
+    fixDisallowedSlots();
+    refreshSetup();
+  }
+  function stepSet(dir){
+    var n = SETS.length + 1;
+    applySet(((activeSet + 1 + dir + n) % n) - 1);
+  }
+  function surpriseSet(){
+    var pool = [];
+    SETS.forEach(function(x, i){ if(i !== activeSet) pool.push(i); });
+    if(pool.length) applySet(pool[Math.floor(Math.random()*pool.length)]);
+  }
+  function renderSet(){
+    var box = document.getElementById('setBox');
+    if(!SETS.length){ box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var x = activeSet >= 0 ? SETS[activeSet] : null;
+    document.getElementById('setName').textContent = x ? x.name + (setEdited ? ' (edited)' : '') : 'With the drills';
+    document.getElementById('setNote').textContent = x ? x.note :
+      'The exercises that go with the boxing drills. Tap › for run prep or strength.';
+    document.getElementById('setCount').textContent = x ? (activeSet+1) + ' of ' + SETS.length : SETS.length + ' themes';
+    var src = document.getElementById('setSource');
+    src.textContent = '';
+    if(x && x.source){
+      var a = document.createElement('a');
+      a.href = x.source; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Source';
+      src.appendChild(a);
+    }
+  }
+  document.getElementById('setPrev').addEventListener('click', function(){ stepSet(-1); });
+  document.getElementById('setNext').addEventListener('click', function(){ stepSet(1); });
+  document.getElementById('setRandom').addEventListener('click', surpriseSet);
+
+  // ---------- The setup screen is kept ----------
+  // Every change on the setup screen is saved (browser storage, and the timer server's api/setup
+  // when there is one), so closing the browser halfway through setting up loses nothing. Saved
+  // by ids and punch sequences, not positions, so a content pack edit can't scramble it.
+  var SETUP_KEY = 'roundTimer.setup.v1';
+  var SETUP_DEFAULT_CONFIG = {};
+  for(var dk in config) SETUP_DEFAULT_CONFIG[dk] = config[dk];
+  var SETUP_DEFAULT_EQUIP = {};
+  for(var ek in equipOn) SETUP_DEFAULT_EQUIP[ek] = equipOn[ek];
+  var SetupSync = { ready:false, timer:null, rev:0, server:false, busy:false, dirty:false };
+
+  function setupSnapshot(){
+    var c = {};
+    for(var k in config) c[k] = config[k];
+    return {
+      v:1, savedAt: Date.now(), config:c,
+      rounds: roundDrillIdx.map(function(i){ return DRILLS[i].seq; }),
+      slots: slotIdx.map(function(i){ return i >= 0 ? EX[i].id : null; }),
+      workout: activeWk >= 0 ? WK[activeWk].id : null, wkEdited: wkEdited,
+      exerciseSet: activeSet >= 0 ? SETS[activeSet].id : null, setEdited: setEdited,
+      avoid: Object.keys(avoid).filter(function(k){ return avoid[k]; }),
+      equip: equipOn
+    };
+  }
+  function applySetup(st){
+    if(!st || typeof st !== 'object' || st.v !== 1 || !st.config) return false;
+    for(var k in config){
+      var v = st.config[k];
+      if(typeof config[k] === 'number' && isNum(v)) config[k] = Math.min(MAX[k] != null ? MAX[k] : v, Math.max(MIN[k] != null ? MIN[k] : v, v));
+      else if(typeof config[k] === 'boolean' && typeof v === 'boolean') config[k] = v;
+      else if(k === 'placement' && ['off','finisher','between'].indexOf(v) >= 0) config[k] = v;
+    }
+    avoid = {};
+    (Array.isArray(st.avoid) ? st.avoid : []).forEach(function(c){
+      AVOID_OPTIONS.forEach(function(o){ if(String(o.code) === String(c)) avoid[o.code] = true; });
+    });
+    if(st.equip && typeof st.equip === 'object'){
+      for(var e in equipOn){ if(typeof st.equip[e] === 'boolean') equipOn[e] = st.equip[e]; }
+    }
+    activeWk = -1; activeSet = -1;
+    WK.forEach(function(w, i){ if(w.id === st.workout) activeWk = i; });
+    SETS.forEach(function(x, i){ if(x.id === st.exerciseSet) activeSet = i; });
+    wkEdited = !!st.wkEdited && activeWk >= 0; setEdited = !!st.setEdited && activeSet >= 0; wkSwapped = 0;
+    roundDrillIdx = [];
+    (Array.isArray(st.rounds) ? st.rounds : []).slice(0, MAX.rounds).forEach(function(seq){
+      var key = JSON.stringify(seq);
+      for(var d=0; d<DRILLS.length; d++){ if(JSON.stringify(DRILLS[d].seq) === key){ roundDrillIdx.push(d); return; } }
+      roundDrillIdx.push(drillIndexFor(content.defaultRounds[roundDrillIdx.length % content.defaultRounds.length]));
+    });
+    if(roundDrillIdx.length) config.rounds = roundDrillIdx.length;
+    slotIdx = (Array.isArray(st.slots) ? st.slots : []).map(function(id){ return id ? exIndexById(id) : -1; });
+    ensureRoundDrillIdxLength();
+    fixDisallowedRounds();
+    ensureSlots();
+    fixDisallowedSlots();
+    return true;
+  }
+  function saveSetupSoon(){
+    if(!SetupSync.ready) return;                 // not before the saved one has been put back
+    clearTimeout(SetupSync.timer);
+    SetupSync.timer = setTimeout(function(){
+      var st = setupSnapshot();
+      try{ localStorage.setItem(SETUP_KEY, JSON.stringify(st)); }catch(e){}
+      if(SetupSync.server){ SetupSync.dirty = true; pushSetup(st); }
+    }, 250);
+  }
+  function pushSetup(st){
+    if(SetupSync.busy) return;
+    SetupSync.busy = true; SetupSync.dirty = false;
+    api('PUT', { rev:SetupSync.rev, state:st }, 3000, 'api/setup').then(function(r){
+      SetupSync.busy = false;
+      SetupSync.rev = r.rev;
+      if(r.conflict){ pushSetup(setupSnapshot()); return; }   // last writer wins: send ours on top
+      if(SetupSync.dirty) pushSetup(setupSnapshot());
+    }, function(){ SetupSync.busy = false; });
+  }
+  function bootSetup(){
+    var local = null;
+    try{ local = JSON.parse(localStorage.getItem(SETUP_KEY)); }catch(e){}
+    if(local && applySetup(local)){ refreshSetup(); renderAvoid(); }
+    var done = function(){ SetupSync.ready = true; };
+    if(typeof fetch !== 'function' || !/^https?:$/.test(location.protocol)){ done(); return; }
+    api('GET', null, 1500, 'api/setup').then(function(r){
+      SetupSync.rev = r.rev; SetupSync.server = true;
+      var st = r.state;
+      if(st && isNum(st.savedAt) && (!local || !isNum(local.savedAt) || st.savedAt > local.savedAt) && applySetup(st)){
+        try{ localStorage.setItem(SETUP_KEY, JSON.stringify(st)); }catch(e){}
+        refreshSetup(); renderAvoid();
+      }
+      done();
+      if(local && (!st || !isNum(st.savedAt) || local.savedAt > st.savedAt)) saveSetupSoon();   // ours is newer: send it
+    }, done);
+  }
+  document.getElementById('startOverBtn').addEventListener('click', function(){
+    if(!confirm('Start over? This resets the rounds, combos, exercises and equipment to the defaults.')) return;
+    for(var k in SETUP_DEFAULT_CONFIG) config[k] = SETUP_DEFAULT_CONFIG[k];
+    for(var e in SETUP_DEFAULT_EQUIP) equipOn[e] = SETUP_DEFAULT_EQUIP[e];
+    avoid = {}; activeWk = -1; activeSet = -1; wkEdited = false; setEdited = false; wkSwapped = 0;
+    roundDrillIdx = []; slotIdx = [];
+    refreshSetup(); renderAvoid();
+  });
+
   document.getElementById('wkPrev').addEventListener('click', function(){ stepWorkout(-1); });
   document.getElementById('wkNext').addEventListener('click', function(){ stepWorkout(1); });
   document.getElementById('wkRandom').addEventListener('click', surpriseWorkout);
@@ -1284,6 +1497,7 @@
   fixDisallowedSlots();
   refreshSetup();
   renderAvoid();
+  bootSetup();
 
   // ---------- Build phase sequence ----------
   function exPhase(ei, title){
@@ -1384,6 +1598,7 @@
   var elDrillIcons = document.getElementById('drillIcons');
   var elDrillCue = document.getElementById('drillCue');
   var elShuffle = document.getElementById('shuffleBtn');
+  var elAddTime = document.getElementById('addTimeBtn');
 
   function phaseText(p){
     if(!p) return '';
@@ -1458,6 +1673,7 @@
     elClock.textContent = fmt(Math.ceil(left));
     applyBg(Math.ceil(left));
     renderDrill();
+    elAddTime.hidden = !(p.type === 'break' || p.type === 'exercise');
   }
 
   function startPhase(idx){
@@ -1738,6 +1954,23 @@
     if(grace){ cancelGrace(); syncPauseUI(); } else startGrace();
   });
 
+  // +30s on a break or an exercise: the phase gets longer (so the stats and a second device agree).
+  elAddTime.addEventListener('click', function(){
+    var p = phases[phaseIdx];
+    if(!running || !p || (p.type !== 'break' && p.type !== 'exercise')) return;
+    p.dur += 30;
+    if(paused){
+      remaining += 30;
+    } else {
+      endTime += 30000;
+      remaining = (endTime - Date.now())/1000;
+    }
+    elClock.textContent = fmt(Math.ceil(remaining));
+    applyBg(Math.ceil(remaining));
+    elNextUp.textContent = describeNext();
+    saveSoon();
+  });
+
   document.getElementById('skipBtn').addEventListener('click', function(){
     if(!running) return;
     cancelAnimationFrame(rafId);
@@ -1933,13 +2166,13 @@
     if(st) saveSoon();                             // it was junk or too old: clear it everywhere
   }
 
-  function api(method, body, ms){
+  function api(method, body, ms, path){
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, ms);
     var opts = { method:method, cache:'no-store' };
     if(ctl) opts.signal = ctl.signal;
     if(body){ opts.headers = { 'Content-Type':'application/json' }; opts.body = JSON.stringify(body); }
-    return fetch('api/state', opts).then(function(res){
+    return fetch(path || 'api/state', opts).then(function(res){
       clearTimeout(timer);
       if((res.headers.get('content-type') || '').indexOf('application/json') < 0) throw new Error('not the timer server');
       return res.json().then(function(j){

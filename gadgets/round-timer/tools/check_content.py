@@ -162,6 +162,31 @@ def check(pack):
             if same:
                 warn(f"workouts[{i}] has the same rounds as \"{same[0]}\"")
 
+    # exercise themes: sets of exercises (run prep, strength...) picked apart from the drills
+    set_ids = set()
+    for i, x in enumerate(pack.get("exerciseSets", [])):
+        tag = f"exerciseSets[{i}]" + (f" (\"{x.get('id')}\")" if isinstance(x, dict) and x.get("id") else "")
+        if not isinstance(x, dict) or not s(x.get("id")) or not s(x.get("name")) or not isinstance(x.get("exercises"), list):
+            err(f"{tag} needs \"id\", \"name\" and an \"exercises\" list")
+            continue
+        if x["id"] in set_ids:
+            err(f"{tag} repeats an earlier id")
+            continue
+        set_ids.add(x["id"])
+        if not 1 <= len(x["exercises"]) <= 8:
+            err(f"{tag} needs 1 to 8 exercises")
+        for e, ex_id in enumerate(x["exercises"]):
+            if ex_id not in ids:
+                err(f"{tag}.exercises[{e}] (\"{ex_id}\") is not an exercise id")
+        if not s(x.get("note")):
+            warn(f"{tag} has no \"note\" (one line on what it trains)")
+        elif len(x["note"]) > 140:
+            warn(f"{tag} note is long ({len(x['note'])} characters)")
+        if x.get("theme") is not None and not s(x.get("theme")):
+            warn(f"{tag} theme should be a short word or two, e.g. \"Strength\"")
+        if x.get("source") and not (isinstance(x["source"], str) and x["source"].startswith("https://")):
+            warn(f"{tag} source should be an https:// link, otherwise the page ignores it")
+
     for f in pack.get("focusOrder", []):
         if f not in focus_seen:
             warn(f"focusOrder lists \"{f}\" but no exercise has that focus")
@@ -174,7 +199,7 @@ def check(pack):
     stats = {
         "combos": total, "exercises": len(ids), "bodyweight_only": len(bodyweight),
         "warmup_moves": len(pack.get("warmup", [])), "focus": focus_seen,
-        "workouts": len(wk_ids),
+        "workouts": len(wk_ids), "exercise_sets": len(set_ids),
     }
     return errors, warnings, stats
 
@@ -188,7 +213,7 @@ def main():
         print("ERROR:  ", e)
     print(f"{stats['combos']} combos, {stats['exercises']} exercises "
           f"({stats['bodyweight_only']} need no equipment), {stats['warmup_moves']} warm-up moves, "
-          f"{stats['workouts']} workouts; "
+          f"{stats['workouts']} workouts, {stats['exercise_sets']} exercise themes; "
           f"focus groups: {', '.join(stats['focus'])}")
     print("FAILED" if errors else "content pack OK")
     sys.exit(1 if errors else 0)
