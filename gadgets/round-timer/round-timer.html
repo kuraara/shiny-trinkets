@@ -94,6 +94,7 @@
   .exInfo{ min-width:0; }
   .exName{ font-size:13px; font-weight:600; color:#eee; }
   .exSub{ font-size:11px; color:var(--muted); margin-top:1px; }
+  .exHow{ display:inline-block; margin-top:6px; font-size:12px; color:#f5a623; text-decoration:none; padding:4px 0; }
   .exWhy{ font-size:11px; color:#7d7d7d; margin-top:3px; line-height:1.35; }
   .contentNote{
     display:none; margin:8px 0 12px; padding:10px 12px; border-radius:12px;
@@ -824,6 +825,7 @@
       if(x.needs && x.needs.length && !needs.length && !bwOk){ bad(tag+' can never be done (no valid equipment), skipped'); return; }
       exIds[x.id] = true;
       out.exercises.push({ id:x.id, name:x.name, focus:x.focus, cue:x.cue, why: str(x.why) ? x.why : '',
+                           link: (typeof x.link === 'string' && /^https:\/\//.test(x.link)) ? x.link : '',
                            needs:needs, bodyweightOk: bwOk || !needs.length });
     });
 
@@ -1174,6 +1176,9 @@
       });
     });
 
+    function exHowTo(ex){
+      return ex.link || 'https://www.youtube.com/results?search_query=' + encodeURIComponent('how to do ' + ex.name + ' exercise beginner');
+    }
     document.getElementById('exList').innerHTML = slotIdx.map(function(ei, i){
       if(ei < 0) return '';
       var ex = EX[ei];
@@ -1184,6 +1189,7 @@
                    '<div class="exName">'+esc(ex.name)+'</div>'+
                    '<div class="exSub">'+esc(ex.focus.charAt(0).toUpperCase()+ex.focus.slice(1))+' · '+esc(exUseLabel(ex).toLowerCase())+'</div>'+
                    (ex.why ? '<div class="exWhy">'+esc(ex.why)+'</div>' : '')+
+                   '<a class="exHow" href="'+esc(exHowTo(ex))+'" target="_blank" rel="noopener noreferrer">How to do this \u2197</a>'+
                  '</div>'+
                '</div>'+
                '<button class="cycleBtn" data-slot="'+i+'" aria-label="Swap exercise '+(i+1)+'">⟳</button>'+

@@ -71,6 +71,9 @@ bag work: leg drive, core rotation, shoulder endurance, cardio and footwork.
   screen, so keep it to about 140 characters (the checker warns past that).
 - `why`: one plain sentence on how it helps the boxing. Shown on the setup screen only, never
   while the clock is running. No health or fitness promises.
+- `link` (optional): an `https://` page that shows the move (only one you have actually opened).
+  The setup screen shows it as "How to do this". Without it the link is a video search on the
+  exercise name, so every exercise has one.
 - `needs` (optional): equipment that can do the job, **in order of preference**. Each is
   `{ "eq": <an id from "equipment">, "with": <what to say, e.g. "a 3 kg weight at your chest"> }`.
 - `bodyweightOk` (optional): `true` when it is fine with no equipment and `needs` only lists

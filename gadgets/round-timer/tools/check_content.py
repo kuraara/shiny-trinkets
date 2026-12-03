@@ -122,6 +122,8 @@ def check(pack):
             err(f"{tag} can never be done (no valid equipment)")
         if not s(x.get("why")):
             warn(f"{tag} has no \"why\" line")
+        if x.get("link") and not (isinstance(x["link"], str) and x["link"].startswith("https://")):
+            warn(f"{tag} link should be an https:// page, otherwise the page ignores it")
         if len(x["cue"]) > 140:
             warn(f"{tag} cue is long ({len(x['cue'])} characters); it has to fit on a phone screen")
 
